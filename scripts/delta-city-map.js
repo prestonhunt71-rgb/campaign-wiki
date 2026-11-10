@@ -1,9 +1,10 @@
+import {deltaCityArticleId} from "../data/delta-city-article-ids.js";
 import {deltaCityMap} from "../data/delta-city-districts.js";
 const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Optional explicit Article IDs, keyed by district ID. Null uses an exact visible title match.
 export const districtArticleIds = Object.fromEntries(deltaCityMap.districts.map(d => [d.id, null]));
 export function isDeltaCityArticle(article) {
-  return article?.title === 'Delta City' && article.parentIds?.includes('root:places');
+  return article?.id === deltaCityArticleId || (article?.title === 'Delta City' && article.parentIds?.includes('root:places'));
 }
 export function deltaCityMapHtml(visibleArticles) {
   const polygons = deltaCityMap.districts.map(d => {

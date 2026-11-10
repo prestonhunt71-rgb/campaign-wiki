@@ -26,3 +26,14 @@ test('Skid Row begins at the Bowery southern street boundary',()=>{
  const html=deltaCityMapHtml([{id:'bowery',title:'The Bowery'}]);
  assert.match(html,/aria-label="The Bowery" data-district="district-12-the-bowery" data-name="The Bowery" data-article-id="bowery"/);
 });
+
+test('the canonical Delta City article keeps the interactive map after renaming or reparenting',async()=>{
+ const {deltaCityArticleId}=await import('../data/delta-city-article-ids.js');
+ for(const article of [
+  {id:deltaCityArticleId,title:'Delta City',parentIds:['region']},
+  {id:deltaCityArticleId,title:'Delta City ',parentIds:['root:places']},
+  {id:deltaCityArticleId,title:'Delta City — 1937',parentIds:['region']}
+ ])assert.equal(isDeltaCityArticle(article),true);
+ assert.equal(isDeltaCityArticle({id:'unrelated',title:'Other',parentIds:['root:places']}),false);
+ assert.equal(isDeltaCityArticle(null),false);
+});
