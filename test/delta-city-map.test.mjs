@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {deltaCityMapHtml,isDeltaCityArticle,districtArticleIds} from '../scripts/delta-city-map.js';
 import {deltaCityMap} from '../data/delta-city-districts.js';
+import {districtArticleIds as stableDistrictArticleIds} from '../data/delta-city-article-ids.js';
 test('map selection is restricted to the existing direct Places article',()=>{
  assert.equal(isDeltaCityArticle({title:'Delta City',parentIds:['root:places']}),true);
  assert.equal(isDeltaCityArticle({title:'Delta City',parentIds:['root:people']}),false);
@@ -36,4 +37,10 @@ test('the canonical Delta City article keeps the interactive map after renaming 
  ])assert.equal(isDeltaCityArticle(article),true);
  assert.equal(isDeltaCityArticle({id:'unrelated',title:'Other',parentIds:['root:places']}),false);
  assert.equal(isDeltaCityArticle(null),false);
+});
+
+test('Industrial Belt uses its stable Article ID when its title differs from the polygon label',()=>{
+ const articleId=stableDistrictArticleIds['district-19-industrial-belt-pelham-mckees'];
+ const html=deltaCityMapHtml([{id:articleId,title:'Industrial Belt',parentIds:['delta-city']}]);
+ assert.match(html,new RegExp(`data-district="district-19-industrial-belt-pelham-mckees"[^>]*data-article-id="${articleId}"`));
 });

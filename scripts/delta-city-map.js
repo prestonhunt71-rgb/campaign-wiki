@@ -1,16 +1,17 @@
-import {deltaCityArticleId} from "../data/delta-city-article-ids.js";
+import {deltaCityArticleId,districtArticleIds as stableDistrictArticleIds} from "../data/delta-city-article-ids.js";
 import {deltaCityMap} from "../data/delta-city-districts.js";
 const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-// Optional explicit Article IDs, keyed by district ID. Null uses an exact visible title match.
-export const districtArticleIds = Object.fromEntries(deltaCityMap.districts.map(d => [d.id, null]));
+// Stable Article IDs are preferred; exact visible title matching remains a compatibility fallback.
+export const districtArticleIds = Object.fromEntries(deltaCityMap.districts.map(d => [d.id, stableDistrictArticleIds[d.id] ?? null]));
 export function isDeltaCityArticle(article) {
   return article?.id === deltaCityArticleId || (article?.title === 'Delta City' && article.parentIds?.includes('root:places'));
 }
 export function deltaCityMapHtml(visibleArticles) {
   const polygons = deltaCityMap.districts.map(d => {
     const explicit = districtArticleIds[d.id];
-    const matches = visibleArticles.filter(a => explicit ? a.id === explicit : a.title.toLocaleLowerCase() === d.name.toLocaleLowerCase());
-    const target = matches.length === 1 ? matches[0].id : '';
+    const stableMatch = explicit ? visibleArticles.find(a => a.id === explicit) : null;
+    const titleMatches = visibleArticles.filter(a => a.title.toLocaleLowerCase() === d.name.toLocaleLowerCase());
+    const target = stableMatch?.id ?? (titleMatches.length === 1 ? titleMatches[0].id : '');
     return `<polygon tabindex="0" role="${target ? 'link' : 'button'}" aria-label="${escape(d.name)}" data-district="${d.id}" data-name="${escape(d.name)}" data-article-id="${escape(target)}" points="${d.points.map(p=>p.join(',')).join(' ')}"></polygon>`;
   }).join('');
   return `<div class="cw-delta-map"><img src="modules/campaign-wiki/assets/delta-city-finalmap.png" width="1100" height="1430" alt="Delta City district map"><svg viewBox="0 0 1100 1430" preserveAspectRatio="xMidYMid meet" aria-label="Interactive Delta City districts">${polygons}</svg><span class="cw-delta-tooltip" role="status" hidden></span></div>`;
